@@ -1,0 +1,191 @@
+def vXnat = '1.7.0-SNAPSHOT'
+def vSpring = '4.2.4.RELEASE'
+def vSpringSecurity = '4.0.3.RELEASE'
+def vSwagger = '2.3.1'
+
+group 'org.nrg.xnat.build'
+version vXnat
+
+apply plugin: 'groovy'
+apply plugin: 'maven'
+apply plugin: 'maven-publish'
+apply plugin: 'ivy-publish'
+apply plugin: 'idea'
+apply plugin: 'eclipse'
+
+sourceCompatibility = 1.7
+targetCompatibility = 1.7
+
+
+
+repositories {
+    mavenLocal()
+    maven {
+        url 'http://nrgxnat.artifactoryonline.com/nrgxnat/libs-release'
+        name 'XNAT Release Repository'
+    }
+    maven {
+        url 'http://nrgxnat.artifactoryonline.com/nrgxnat/libs-snapshot'
+        name 'XNAT Snapshot Repository'
+    }
+    maven {
+        url 'http://nrgxnat.artifactoryonline.com/nrgxnat/ext-release'
+        name 'XNAT External Release Repository'
+    }
+    mavenCentral()
+    jcenter()
+}
+
+
+configurations {
+    all*.exclude group: 'avalon-framework'
+    all*.exclude group: 'avalon-logkit'
+    all*.exclude group: 'com.metaparadigm'
+    all*.exclude group: 'com.sun.mail'
+    all*.exclude group: 'excalibur-component'
+    all*.exclude group: 'excalibur-instrument'
+    all*.exclude group: 'excalibur-logger'
+    all*.exclude group: 'excalibur-pool'
+    all*.exclude group: 'fop'
+    all*.exclude group: 'geronimo-spec'
+    all*.exclude group: 'hsqldb'
+    all*.exclude group: 'imagej'
+    all*.exclude group: 'jamon'
+    all*.exclude group: 'jakarta-regexp'
+    all*.exclude group: 'org.apache.geronimo.specs'
+    all*.exclude group: 'velocity'
+    all*.exclude group: 'xmlrpc'
+    all*.exclude group: 'ant', module: 'ant'
+    all*.exclude group: 'commons-email', module: 'commons-email'
+    all*.exclude group: 'edu.ucar', module: 'netcdf'
+    all*.exclude group: 'javax.jms', module: 'jms'
+    all*.exclude group: 'javax.mail', module: 'mail'
+    all*.exclude group: 'javax.servlet', module: 'servlet-api'
+    all*.exclude group: 'javax.sql', module: 'jdbc-stdext'
+    all*.exclude group: 'javax.transaction', module: 'jta'
+    all*.exclude group: 'jdbc', module: 'jdbc'
+    all*.exclude group: 'jms', module: 'jms'
+    all*.exclude group: 'jython', module: 'jython'
+    all*.exclude group: 'org.nrg', module: 'nrg'
+    all*.exclude group: 'net.sf.saxon', module: 'saxon'
+    all*.exclude group: 'stax', module: 'stax-api'
+    all*.exclude group: 'xml-apis', module: 'xml-apis'
+    all*.exclude module: 'commons-beanutils-core'
+    all*.exclude module: 'log4j-slf4j-impl'
+    all*.exclude module: 'pipelineCNDAXNAT'
+    all*.exclude module: 'slf4j-simple'
+    all*.exclude group: 'fulcrum'
+}
+
+dependencies {
+    compile gradleApi()
+    compile localGroovy()
+
+    compile("org.nrg.xdat:core:${vXnat}") {
+        
+    }
+    
+    compile("org.nrg:framework:${vXnat}") {
+        exclude group: '*'
+    }
+    compile "org.reflections:reflections:0.9.10"
+    compile "javax.servlet:javax.servlet-api:3.1.0"
+    
+    runtime "org.nrg:config:${vXnat}"
+    runtime "org.nrg:mail:${vXnat}"
+    runtime "org.nrg:notify:${vXnat}"
+    
+    runtime "commons-configuration:commons-configuration:1.5"
+    runtime "stratum:stratum:1.0"
+    runtime "org.springframework:spring-aop:${vSpring}"
+        runtime "org.springframework:spring-beans:${vSpring}"
+        runtime "org.springframework:spring-context-support:${vSpring}"
+        runtime "org.springframework:spring-context:${vSpring}"
+        runtime "org.springframework:spring-core:${vSpring}"
+        runtime "org.springframework:spring-jdbc:${vSpring}"
+        runtime "org.springframework:spring-jms:${vSpring}"
+        runtime "org.springframework:spring-messaging:${vSpring}"
+        runtime "org.springframework:spring-orm:${vSpring}"
+        runtime "org.springframework:spring-oxm:${vSpring}"
+        runtime "org.springframework:spring-tx:${vSpring}"
+        runtime "org.springframework:spring-web:${vSpring}"
+        runtime "org.springframework:spring-webmvc:${vSpring}"
+    
+        runtime "io.springfox:springfox-swagger2:${vSwagger}"
+        runtime "io.springfox:springfox-swagger-ui:${vSwagger}"
+    
+        runtime "org.springframework.security:spring-security-acl:${vSpringSecurity}"
+        runtime "org.springframework.security:spring-security-aspects:${vSpringSecurity}"
+        runtime "org.springframework.security:spring-security-config:${vSpringSecurity}"
+        runtime "org.springframework.security:spring-security-ldap:${vSpringSecurity}"
+        runtime "org.springframework.security:spring-security-taglibs:${vSpringSecurity}"
+    runtime "org.springframework.ldap:spring-ldap-core:2.0.4.RELEASE"
+
+    testCompile 'junit:junit:4.12'
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+
+            pom.withXml {
+                def root = asNode()
+                root.appendNode('name', 'Gradle CORE plugin')
+                root.appendNode('description', 'Gradle plugin supporting code generation and integration of the core XNAT XNAT modules.')
+                root.appendNode('url', 'https://bitbucket.org/xnatdev/gradle-core-plugin')
+                root.appendNode('inceptionYear', '2016')
+
+                def scm = root.appendNode('scm')
+                scm.appendNode('url', 'https://bitbucket.org/xnatdev/gradle-core-plugin')
+                scm.appendNode('connection', 'scm:https://bitbucket.org/xnatdev/gradle-core-plugin.git')
+                scm.appendNode('developerConnection', 'scm:git://bitbucket.org/xnatdev/gradle-core-plugin.git')
+
+                def license = root.appendNode('licenses').appendNode('license')
+                license.appendNode('name', 'Simplified BSD 2-Clause License')
+                license.appendNode('url', 'http://xnat.org/about/license.php')
+                license.appendNode('distribution', 'repo')
+
+                def developers = root.appendNode('developers')
+                def rherrick = developers.appendNode('developer')
+                rherrick.appendNode('id', 'rherrick')
+                rherrick.appendNode('name', 'Rick Herrick')
+                rherrick.appendNode('email', 'jrherrick@wustl.edu')
+				
+				def tolsen = developers.appendNode('developer')
+				tolsen.appendNode('id', 'timolsen23')
+				tolsen.appendNode('name', 'Tim Olsen')
+				tolsen.appendNode('email', 'tim@deck5consulting.com')
+            }
+        }
+    }
+    repositories {
+        maven {
+            credentials {
+                // These properties must be set in the ~/.gradle/gradle.properties file or passed on the Gradle command
+                // line in the form -DrepoUsername=foo -DrepoPassword=bar.
+                username repoUsername
+                password repoPassword
+            }
+            if (project.version.endsWith('-SNAPSHOT')) {
+                url "http://nrgxnat.artifactoryonline.com/nrgxnat/libs-snapshot-local"
+            } else {
+                url "http://nrgxnat.artifactoryonline.com/nrgxnat/libs-release-local"
+            }
+        }
+        ivy {
+            credentials {
+                // These properties must be set in the ~/.gradle/gradle.properties file or passed on the Gradle command
+                // line in the form -DrepoUsername=foo -DrepoPassword=bar.
+                username repoUsername
+                password repoPassword
+            }
+            if (project.version.endsWith('-SNAPSHOT')) {
+                url "http://nrgxnat.artifactoryonline.com/nrgxnat/libs-snapshot-local"
+            } else {
+                url "http://nrgxnat.artifactoryonline.com/nrgxnat/libs-release-local"
+            }
+        }
+    }
+}
+

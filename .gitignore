@@ -1,0 +1,11 @@
+*.iml
+.gradle
+.idea
+build
+gradle.properties
+bin/
+.settings/
+.classpath
+.project
+.swp
+src/main/resources/log4j.properties
