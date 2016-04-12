@@ -1,4 +1,4 @@
-package org.nrg.xnat.tasks
+package org.nrg.xdat.tasks
 
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -8,7 +8,7 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.tasks.TaskAction
 import org.nrg.xft.generators.GenerateResources
 
-class XnatTask extends DefaultTask {
+class XdatDataBuilderTask extends DefaultTask {
     @TaskAction
     def process() {		
 		//where schema are located

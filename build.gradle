@@ -1,25 +1,29 @@
+/*
+ * Builds the xdat-data-builder Gradle plugin, which contains all functionality required
+ * to generate code, display documents, view templates, and more from XNAT data types as
+ * defined in the XNAT standard XSD format.
+ */
 def vXnat = '1.7.0-SNAPSHOT'
-def vSpring = '4.2.4.RELEASE'
-def vSpringSecurity = '4.0.3.RELEASE'
+def vSpring = '4.2.5.RELEASE'
+def vSpringSecurity = '4.0.4.RELEASE'
 def vSwagger = '2.3.1'
 
-group 'org.nrg.xnat.build'
+group 'org.nrg.xdat.build'
 version vXnat
 
 apply plugin: 'groovy'
 apply plugin: 'maven'
 apply plugin: 'maven-publish'
-apply plugin: 'ivy-publish'
 apply plugin: 'idea'
 apply plugin: 'eclipse'
 
 sourceCompatibility = 1.7
 targetCompatibility = 1.7
 
-
-
 repositories {
     mavenLocal()
+    mavenCentral()
+    jcenter()
     maven {
         url 'http://nrgxnat.artifactoryonline.com/nrgxnat/libs-release'
         name 'XNAT Release Repository'
@@ -32,10 +36,7 @@ repositories {
         url 'http://nrgxnat.artifactoryonline.com/nrgxnat/ext-release'
         name 'XNAT External Release Repository'
     }
-    mavenCentral()
-    jcenter()
 }
-
 
 configurations {
     all*.exclude group: 'avalon-framework'
@@ -80,48 +81,54 @@ configurations {
 dependencies {
     compile gradleApi()
     compile localGroovy()
-
-    compile("org.nrg.xdat:core:${vXnat}") {
-        
-    }
-    
+    compile "org.nrg.xdat:core:${vXnat}"
     compile("org.nrg:framework:${vXnat}") {
         exclude group: '*'
     }
+
     compile "org.reflections:reflections:0.9.10"
     compile "javax.servlet:javax.servlet-api:3.1.0"
-    
+
     runtime "org.nrg:config:${vXnat}"
     runtime "org.nrg:mail:${vXnat}"
     runtime "org.nrg:notify:${vXnat}"
-    
-    runtime "commons-configuration:commons-configuration:1.5"
-    runtime "stratum:stratum:1.0"
+   
     runtime "org.springframework:spring-aop:${vSpring}"
-        runtime "org.springframework:spring-beans:${vSpring}"
-        runtime "org.springframework:spring-context-support:${vSpring}"
-        runtime "org.springframework:spring-context:${vSpring}"
-        runtime "org.springframework:spring-core:${vSpring}"
-        runtime "org.springframework:spring-jdbc:${vSpring}"
-        runtime "org.springframework:spring-jms:${vSpring}"
-        runtime "org.springframework:spring-messaging:${vSpring}"
-        runtime "org.springframework:spring-orm:${vSpring}"
-        runtime "org.springframework:spring-oxm:${vSpring}"
-        runtime "org.springframework:spring-tx:${vSpring}"
-        runtime "org.springframework:spring-web:${vSpring}"
-        runtime "org.springframework:spring-webmvc:${vSpring}"
+    runtime "org.springframework:spring-beans:${vSpring}"
+    runtime "org.springframework:spring-context-support:${vSpring}"
+    runtime "org.springframework:spring-context:${vSpring}"
+    runtime "org.springframework:spring-core:${vSpring}"
+    runtime "org.springframework:spring-jdbc:${vSpring}"
+    runtime "org.springframework:spring-jms:${vSpring}"
+    runtime "org.springframework:spring-messaging:${vSpring}"
+    runtime "org.springframework:spring-orm:${vSpring}"
+    runtime "org.springframework:spring-oxm:${vSpring}"
+    runtime "org.springframework:spring-tx:${vSpring}"
+    runtime "org.springframework:spring-web:${vSpring}"
+    runtime "org.springframework:spring-webmvc:${vSpring}"
+
+    runtime "io.springfox:springfox-swagger2:${vSwagger}"
+    runtime "io.springfox:springfox-swagger-ui:${vSwagger}"
     
-        runtime "io.springfox:springfox-swagger2:${vSwagger}"
-        runtime "io.springfox:springfox-swagger-ui:${vSwagger}"
-    
-        runtime "org.springframework.security:spring-security-acl:${vSpringSecurity}"
-        runtime "org.springframework.security:spring-security-aspects:${vSpringSecurity}"
-        runtime "org.springframework.security:spring-security-config:${vSpringSecurity}"
-        runtime "org.springframework.security:spring-security-ldap:${vSpringSecurity}"
-        runtime "org.springframework.security:spring-security-taglibs:${vSpringSecurity}"
+    runtime "org.springframework.security:spring-security-acl:${vSpringSecurity}"
+    runtime "org.springframework.security:spring-security-aspects:${vSpringSecurity}"
+    runtime "org.springframework.security:spring-security-config:${vSpringSecurity}"
+    runtime "org.springframework.security:spring-security-ldap:${vSpringSecurity}"
+    runtime "org.springframework.security:spring-security-taglibs:${vSpringSecurity}"
     runtime "org.springframework.ldap:spring-ldap-core:2.0.4.RELEASE"
 
+    runtime "commons-configuration:commons-configuration:1.5"
+    runtime "stratum:stratum:1.0"
+
     testCompile 'junit:junit:4.12'
+}
+
+task sourceJar(type: Jar, dependsOn: classes) {
+    from sourceSets.main.allSource
+}
+
+task javadocJar(type: Jar, dependsOn: javadoc) {
+    from javadoc.destinationDir
 }
 
 publishing {
@@ -129,17 +136,25 @@ publishing {
         mavenJava(MavenPublication) {
             from components.java
 
+            artifact sourceJar {
+                classifier "sources"
+            }
+
+            artifact javadocJar {
+                classifier "javadoc"
+            }
+
             pom.withXml {
                 def root = asNode()
-                root.appendNode('name', 'Gradle CORE plugin')
-                root.appendNode('description', 'Gradle plugin supporting code generation and integration of the core XNAT XNAT modules.')
-                root.appendNode('url', 'https://bitbucket.org/xnatdev/gradle-core-plugin')
+                root.appendNode('name', 'XDAT Data Builder Gradle Plugin')
+                root.appendNode('description', 'Gradle plugin supporting code generation and integration of the core XDAT data-type modules.')
+                root.appendNode('url', 'https://bitbucket.org/xnatdev/xdat-data-builder')
                 root.appendNode('inceptionYear', '2016')
 
                 def scm = root.appendNode('scm')
-                scm.appendNode('url', 'https://bitbucket.org/xnatdev/gradle-core-plugin')
-                scm.appendNode('connection', 'scm:https://bitbucket.org/xnatdev/gradle-core-plugin.git')
-                scm.appendNode('developerConnection', 'scm:git://bitbucket.org/xnatdev/gradle-core-plugin.git')
+                scm.appendNode('url', 'https://bitbucket.org/xnatdev/xdat-data-builder')
+                scm.appendNode('connection', 'scm:https://bitbucket.org/xnatdev/xdat-data-builder.git')
+                scm.appendNode('developerConnection', 'scm:git://bitbucket.org/xnatdev/xdat-data-builder.git')
 
                 def license = root.appendNode('licenses').appendNode('license')
                 license.appendNode('name', 'Simplified BSD 2-Clause License')
@@ -159,21 +174,9 @@ publishing {
             }
         }
     }
+
     repositories {
         maven {
-            credentials {
-                // These properties must be set in the ~/.gradle/gradle.properties file or passed on the Gradle command
-                // line in the form -DrepoUsername=foo -DrepoPassword=bar.
-                username repoUsername
-                password repoPassword
-            }
-            if (project.version.endsWith('-SNAPSHOT')) {
-                url "http://nrgxnat.artifactoryonline.com/nrgxnat/libs-snapshot-local"
-            } else {
-                url "http://nrgxnat.artifactoryonline.com/nrgxnat/libs-release-local"
-            }
-        }
-        ivy {
             credentials {
                 // These properties must be set in the ~/.gradle/gradle.properties file or passed on the Gradle command
                 // line in the form -DrepoUsername=foo -DrepoPassword=bar.

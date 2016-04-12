@@ -1,4 +1,4 @@
-# XNAT Gradle Plugin #
+# XNAT Data Builder Gradle Plugin #
 
 This performs code generation and fix-ups for the [XNAT Web application build](https://bitbucket.org/xnatdev/xnat-web).
 
