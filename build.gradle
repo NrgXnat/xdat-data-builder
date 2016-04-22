@@ -67,6 +67,7 @@ configurations {
     all*.exclude group: 'jdbc', module: 'jdbc'
     all*.exclude group: 'jms', module: 'jms'
     all*.exclude group: 'jython', module: 'jython'
+    all*.exclude group: 'org.codehaus.groovy', module: 'groovy-all'
     all*.exclude group: 'org.nrg', module: 'nrg'
     all*.exclude group: 'net.sf.saxon', module: 'saxon'
     all*.exclude group: 'stax', module: 'stax-api'
@@ -81,6 +82,7 @@ configurations {
 dependencies {
     compile gradleApi()
     compile localGroovy()
+
     compile "org.nrg.xdat:core:${vXnat}"
     compile("org.nrg:framework:${vXnat}") {
         exclude group: '*'
