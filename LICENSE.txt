@@ -1,3 +1,9 @@
+The NRG framework libraries are written and maintained by the Neuroinformatics
+Research Group at the Washington University School of Medicine. They are made
+available for general use under the 2-clause or Simplified BSD license:
+
+==============================================================================
+
 Copyright (c) 2016, Washington University School of Medicine
 All rights reserved.
 
