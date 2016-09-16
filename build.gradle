@@ -136,7 +136,7 @@ dependencies {
     runtime "org.springframework.security:spring-security-taglibs:${vSpringSecurity}"
     runtime "org.springframework.ldap:spring-ldap-core:2.0.4.RELEASE"
 
-    runtime "commons-configuration:commons-configuration:1.5"
+    runtime "commons-configuration:commons-configuration:1.10"
     runtime "stratum:stratum:1.0"
 
     testCompile 'junit:junit:4.12'
