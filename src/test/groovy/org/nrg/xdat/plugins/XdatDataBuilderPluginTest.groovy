@@ -1,3 +1,12 @@
+/*
+ * xdat-data-builder: org.nrg.xdat.plugins.XdatDataBuilderPluginTest
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2016, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
+ */
+
 package org.nrg.xdat.plugins
 
 import org.junit.Test

@@ -1,9 +1,18 @@
 /*
+ * xdat-data-builder: build.gradle
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2016, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
+ */
+
+/*
  * Builds the xdat-data-builder Gradle plugin, which contains all functionality required
  * to generate code, display documents, view templates, and more from XNAT data types as
  * defined in the XNAT standard XSD format.
  */
-def vXnat = '1.7.0-SNAPSHOT'
+def vXnat = '1.7.0'
 def vSpring = '4.2.7.RELEASE'
 def vSpringSecurity = '4.0.4.RELEASE'
 def vSwagger = '2.4.0'
