@@ -10,18 +10,14 @@
 package org.nrg.xdat.plugins
 
 import org.junit.Test
-import org.gradle.testfixtures.ProjectBuilder
-import org.gradle.api.Project
-import org.nrg.xdat.tasks.XdatDataBuilderTask
+import org.nrg.xdat.common.XdatDataBuilderTest
+import org.nrg.xdat.tasks.XdatDataBuilderGenerateSourceTask
 
-import static org.junit.Assert.*
+import static org.junit.Assert.assertTrue
 
-class XdatDataBuilderPluginTest {
+class XdatDataBuilderPluginTest extends XdatDataBuilderTest {
     @Test
     public void xdatPluginAddsXdatDataBuilderTaskToProject() {
-        Project project = ProjectBuilder.builder().build()
-        project.pluginManager.apply XdatDataBuilderPlugin
-
-        assertTrue(project.tasks.xdatDataBuilder instanceof XdatDataBuilderTask)
+        assertTrue(project.tasks.xdatDataBuilder instanceof XdatDataBuilderGenerateSourceTask)
     }
 }

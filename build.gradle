@@ -161,6 +161,7 @@ dependencies {
     runtime "commons-configuration:commons-configuration:1.10"
     runtime "stratum:stratum:1.0"
 
+    testCompile gradleTestKit()
     testCompile 'junit:junit:4.12'
 }
 
