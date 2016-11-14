@@ -11,6 +11,9 @@ package org.nrg.xdat.tasks
 
 import org.apache.commons.io.FileUtils
 import org.gradle.api.DefaultTask
+import org.gradle.api.file.FileCollection
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.SkipWhenEmpty
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.TaskAction
 import org.nrg.xft.generators.GenerateResources
@@ -18,8 +21,10 @@ import org.nrg.xft.generators.GenerateResources
 import java.nio.file.Paths
 
 class XdatDataBuilderGenerateSourceTask extends DefaultTask {
-    def File java
-    def File resources
+    private File schemaFolder
+    private FileCollection sourceFiles;
+    private File generatedJava
+    private File generatedResources
 
     public XdatDataBuilderGenerateSourceTask() {
         // Set group and description
@@ -28,33 +33,42 @@ class XdatDataBuilderGenerateSourceTask extends DefaultTask {
 
         // Everything will be generated under this folder.
         def generated = Paths.get project.buildDir.absolutePath, "xnat-generated"
-        java = generated.resolve("src/main/java").toFile()
-        resources = generated.resolve("src/main/resources").toFile()
+        generatedJava = generated.resolve("src/main/java").toFile()
+        generatedResources = generated.resolve("src/main/resources").toFile()
+
+        schemaFolder = new File("src/main/resources/schemas")
+        def fileTree = project.fileTree("src/main/resources").with {
+            include("schemas/**/*.xsd")
+        }
+        sourceFiles = project.files(fileTree)
+    }
+
+    @InputFiles
+    @SkipWhenEmpty
+    public FileCollection getSourceFiles() {
+        return sourceFiles;
     }
 
     @TaskAction
     def process() {
-        // Where schema are located
-        def schemaSources = Paths.get(project.projectDir.absolutePath, "src/main/resources/schemas").toFile()
-
-        if (!schemaSources.exists()) {
+        if (sourceFiles.files.size() == 0) {
             logger.warn "No schemas found to generate resources for"
         } else {
             // Delete generated resources if they exist
-            if (java.exists()) {
-                FileUtils.deleteDirectory(java);
+            if (generatedJava.exists()) {
+                FileUtils.deleteDirectory(generatedJava);
             }
-            if (resources.exists()) {
-                FileUtils.deleteDirectory(resources);
+            if (generatedResources.exists()) {
+                FileUtils.deleteDirectory(generatedResources);
             }
 
             // Each type of content is generated into a particular location.
-            def resourcePath = Paths.get(resources.toURI())
+            def resourcePath = Paths.get(generatedResources.toURI())
             def templates = resourcePath.resolve("META-INF/resources/base-templates/screens").toFile()
             def schemas = resourcePath.resolve("schemas").toFile()
 
             //copy schemas to destination (including display docs if they are there)
-            FileUtils.copyDirectory(schemaSources, schemas, new FileFilter() {
+            FileUtils.copyDirectory(schemaFolder, schemas, new FileFilter() {
                 @Override
                 boolean accept(final File pathname) {
                     return pathname.directory || pathname.name =~ /^.*\.(xml|xsd)/
@@ -65,15 +79,21 @@ class XdatDataBuilderGenerateSourceTask extends DefaultTask {
             def javaSources = new File(project.projectDir.absolutePath, "src/main/java")
 
             // Generate the resources in the destination
-            new GenerateResources(project.name, resources.absolutePath, java.absolutePath, templates.absolutePath, javaSources.absolutePath, java.absolutePath, resources.absolutePath).process();
+            new GenerateResources(project.name,
+                    generatedResources.absolutePath,
+                    generatedJava.absolutePath,
+                    templates.absolutePath,
+                    javaSources.absolutePath,
+                    generatedJava.absolutePath,
+                    generatedResources.absolutePath).process();
 
             def sourceSets = (SourceSetContainer) project.properties.get("sourceSets")
             def mainSourceSet = sourceSets.getByName("main")
             def javaSourceSet = mainSourceSet.java
             def resourcesSourceSet = mainSourceSet.resources
 
-            javaSourceSet.srcDirs += java;
-            resourcesSourceSet.srcDirs += resources;
+            javaSourceSet.srcDirs += generatedJava;
+            resourcesSourceSet.srcDirs += generatedResources;
         }
     }
 }
