@@ -32,15 +32,15 @@ repositories {
     mavenCentral()
     jcenter()
     maven {
-        url 'http://nrgxnat.jfrog.io/nrgxnat/libs-release'
+        url 'https://nrgxnat.jfrog.io/nrgxnat/libs-release'
         name 'XNAT Release Repository'
     }
     maven {
-        url 'http://nrgxnat.jfrog.io/nrgxnat/libs-snapshot'
+        url 'https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot'
         name 'XNAT Snapshot Repository'
     }
     maven {
-        url 'http://nrgxnat.jfrog.io/nrgxnat/ext-release'
+        url 'https://nrgxnat.jfrog.io/nrgxnat/ext-release'
         name 'XNAT External Release Repository'
     }
 }
@@ -226,9 +226,9 @@ publishing {
                 password propertyWithDefault('repoPassword', 'password')
             }
             if (project.version.endsWith('-SNAPSHOT')) {
-                url "http://nrgxnat.jfrog.io/nrgxnat/libs-snapshot-local"
+                url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot"
             } else {
-                url "http://nrgxnat.jfrog.io/nrgxnat/libs-release-local"
+                url "https://nrgxnat.jfrog.io/nrgxnat/libs-release"
             }
         }
     }
