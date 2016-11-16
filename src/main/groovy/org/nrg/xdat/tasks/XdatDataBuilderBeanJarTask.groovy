@@ -17,26 +17,20 @@ class XdatDataBuilderBeanJarTask extends Jar {
     XdatDataBuilderBeanJarTask() {
         // Set group and description
         group = "xnat"
-        description = "Generates Java, Velocity, and other resources from XNAT datatype-definition schemas."
+        description = "Creates the beans jar from classes in the org.nrg.xdat.bean and org.nrg.xdat.model packages."
 
         // Set basename for this to include "-beans"
         baseName = "${project.name}-beans"
+
+        // Set a specific source set to include just bean and model classes.
+        def mainSourceSet = ((SourceSetContainer) project.properties.get("sourceSets")).getByName("main")
+        from mainSourceSet.output
+        includes = ["org/nrg/xdat/bean/**/*", "org/nrg/xdat/model/**/*"]
     }
 
     @TaskAction
     def process() {
-        // Set a specific source set to include just bean and model classes.
-        def sourceSets = (SourceSetContainer) project.properties.get("sourceSets")
-        if (sourceSets) {
-            def mainSourceSet = sourceSets.getByName("main")
-            from mainSourceSet.output
-            includes = ["org/nrg/xdat/bean/**", "org/nrg/xdat/models/**"]
-        }
-
-        project.tasks.withType(Jar).findAll { def Jar jar ->
-            jar.name.matches("^(jar|[a-zA-Z0-9]*[bB]eanJar)\$")
-        }.each { def Jar jar ->
-            project.artifacts.add('archives', jar.archivePath)
-        }
+        // Nothing to do in here, everything is done at configuration.
+        logger.lifecycle("Creating beans jar ${baseName}")
     }
 }
