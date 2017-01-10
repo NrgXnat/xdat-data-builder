@@ -1,7 +1,7 @@
 /*
- * xdat-data-builder: /Users/rherrick/Development/XNAT/1.7/plugins/xdat-data-builder/src/main/groovy/org/nrg/xdat/tasks/XdatDataBuilderBeanJarTask.groovy
+ * xdat-data-builder: org.nrg.xdat.tasks.XdatDataBuilderBeanJarTask
  * XNAT http://www.xnat.org
- * Copyright (c) 2016, Washington University School of Medicine
+ * Copyright (c) 2017, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
