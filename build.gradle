@@ -12,6 +12,7 @@
  * to generate code, display documents, view templates, and more from XNAT data types as
  * defined in the XNAT standard XSD format.
  */
+def vXnatDev = '1.7.3-SNAPSHOT'
 def vXnat = '1.7.2'
 def vSpring = '4.2.9.RELEASE'
 def vSpringSecurity = '4.0.4.RELEASE'
@@ -19,7 +20,7 @@ def vSwagger = '2.4.0'
 def vJacoco = '0.7.8'
 
 group 'org.nrg.xdat.build'
-version vXnat
+version vXnatDev
 
 apply plugin: 'groovy'
 apply plugin: 'maven'
@@ -123,8 +124,8 @@ dependencies {
     compile gradleApi()
     compile localGroovy()
 
-    compile "org.nrg.xdat:core:${vXnat}"
-    compile("org.nrg:framework:${vXnat}") {
+    compile "org.nrg.xdat:core:${vXnatDev}"
+    compile("org.nrg:framework:${vXnatDev}") {
         exclude group: '*'
     }
 
