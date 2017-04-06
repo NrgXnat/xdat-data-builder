@@ -133,8 +133,8 @@ dependencies {
     compile "javax.servlet:javax.servlet-api:3.1.0"
 
     runtime "org.nrg:config:${vXnat}"
-    runtime "org.nrg:mail:${vXnat}"
-    runtime "org.nrg:notify:${vXnat}"
+    runtime "org.nrg:mail:${vXnatDev}"
+    runtime "org.nrg:notify:${vXnatDev}"
    
     runtime "org.springframework:spring-aop:${vSpring}"
     runtime "org.springframework:spring-beans:${vSpring}"
