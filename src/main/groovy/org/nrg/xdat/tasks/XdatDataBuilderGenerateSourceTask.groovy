@@ -38,10 +38,6 @@ class XdatDataBuilderGenerateSourceTask extends DefaultTask {
         (project.tasks.getByName("compileJava") as JavaCompile).with {
             source java
         }
-
-        (project.tasks.getByName("jar") as Jar).with {
-            from resources
-        }
     }
 
     @TaskAction
