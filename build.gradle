@@ -133,7 +133,7 @@ dependencies {
 
     implementation "org.nrg.xdat:core"
     implementation("org.nrg:framework") {
-        exclude group: '*'
+        transitive = false
     }
 
     implementation "org.reflections:reflections"
@@ -170,8 +170,8 @@ dependencies {
     runtime "commons-configuration:commons-configuration"
     runtime "stratum:stratum"
 
-    testCompile gradleTestKit()
-    testCompile "junit:junit"
+    testImplementation gradleTestKit()
+    testImplementation "junit:junit"
 }
 
 task sourceJar(type: Jar, dependsOn: classes) {
