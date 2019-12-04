@@ -1,7 +1,7 @@
 /*
  * xdat-data-builder: build.gradle
  * XNAT http://www.xnat.org
- * Copyright (c) 2017, Washington University School of Medicine
+ * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
@@ -15,7 +15,7 @@
 
 buildscript {
     ext {
-        vXnatDev = '1.7.6-SNAPSHOT'
+        vXnatDev = '1.7.6'
     }
 }
 
@@ -226,7 +226,7 @@ publishing {
                 root.appendNode('name', 'XDAT Data Builder Gradle Plugin')
                 root.appendNode('description', 'Gradle plugin supporting code generation and integration of the core XDAT data-type modules.')
                 root.appendNode('url', 'https://bitbucket.org/xnatdev/xdat-data-builder')
-                root.appendNode('inceptionYear', '2016')
+                root.appendNode('inceptionYear', '2019')
 
                 def scm = root.appendNode('scm')
                 scm.appendNode('url', 'https://bitbucket.org/xnatdev/xdat-data-builder')
