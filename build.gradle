@@ -130,8 +130,33 @@ dependencies {
     implementation("org.nrg.xdat:core") {
         transitive = false
     }
+    implementation("org.nrg:notify") {
+        transitive = false
+    }
+    implementation("org.nrg:prefs") {
+        transitive = false
+    }
+    implementation("org.nrg:config") {
+        transitive = false
+    }
+    implementation("org.nrg:framework") {
+        transitive = false
+    }
 
-    implementation "commons-io:commons-io:2.6"
+    implementation "org.springframework:spring-web"
+    implementation "org.springframework.security:spring-security-core"
+    implementation "com.fasterxml.jackson.core:jackson-databind"
+    implementation "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml"
+    implementation "com.fasterxml.jackson.datatype:jackson-datatype-hibernate4"
+    implementation "org.apache.commons:commons-lang3"
+    implementation "commons-collections:commons-collections"
+    implementation "commons-io:commons-io"
+    implementation "com.google.guava:guava"
+
+    // For some reason this dependency requires the version to be set explicitly
+    implementation("stratum:stratum:1.0") {
+        transitive = false
+    }
 
     testImplementation gradleTestKit()
     testImplementation "junit:junit"
@@ -155,11 +180,6 @@ task sourceJar(type: Jar, dependsOn: classes) {
 
 task javadocJar(type: Jar, dependsOn: javadoc) {
     from javadoc.destinationDir
-}
-
-logger.info "Found the following components"
-for (def component : components) {
-    logger.info(" * ${component.name}")
 }
 
 publishing {
@@ -197,11 +217,11 @@ publishing {
                 rherrick.appendNode("id", "rherrick")
                 rherrick.appendNode("name", "Rick Herrick")
                 rherrick.appendNode("email", "jrherrick@wustl.edu")
-				
-				def tolsen = developers.appendNode("developer")
-				tolsen.appendNode("id", "timolsen23")
-				tolsen.appendNode("name", "Tim Olsen")
-				tolsen.appendNode("email", "tim@deck5consulting.com")
+
+                def tolsen = developers.appendNode("developer")
+                tolsen.appendNode("id", "timolsen23")
+                tolsen.appendNode("name", "Tim Olsen")
+                tolsen.appendNode("email", "tim@deck5consulting.com")
             }
         }
     }
