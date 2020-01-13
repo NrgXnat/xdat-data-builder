@@ -23,8 +23,11 @@ plugins {
     id "groovy"
     id "maven-publish"
     id "jacoco"
+    id "java"
+    id "java-gradle-plugin"
     id "idea"
     id "eclipse"
+    id "com.gradle.plugin-publish" version "0.10.1"
     id "io.spring.dependency-management" version "1.0.8.RELEASE"
 }
 
@@ -123,43 +126,56 @@ dependencyManagement.imports {
     mavenBom "org.nrg:parent:${vXnatDev}"
 }
 
+def vXdatCore = dependencyManagement.importedProperties["xdat.version"]
+def vConfig = dependencyManagement.importedProperties["nrg.config.version"]
+def vFramework = dependencyManagement.importedProperties["nrg.framework.version"]
+def vNotify = dependencyManagement.importedProperties["nrg.notify.version"]
+def vPrefs = dependencyManagement.importedProperties["nrg.prefs.version"]
+def vSpring = dependencyManagement.importedProperties["spring-framework.version"]
+def vSpringSecurity = dependencyManagement.importedProperties["spring-security.version"]
+def vJackson = dependencyManagement.importedProperties["jackson.version"]
+def vCommonsLang3 = dependencyManagement.importedProperties["commons-lang3.version"]
+def vCommonsCollections = dependencyManagement.importedProperties["commons-collections.version"]
+def vCommonsIo = dependencyManagement.importedProperties["commons-io.version"]
+def vGuava = dependencyManagement.importedProperties["guava.version"]
+def vStratum = dependencyManagement.importedProperties["stratum.version"]
+def vJunit = dependencyManagement.importedProperties["junit.version"]
+
+// Note: we have to include dependency versions here because the Gradle plugin mechanism doesn't work
+// with dependency management, resulting in error messages about not being able to find the version.
 dependencies {
-    implementation gradleApi()
-    implementation localGroovy()
-
-    implementation("org.nrg.xdat:core") {
+    implementation("org.nrg.xdat:core:${vXdatCore}") {
         transitive = false
     }
-    implementation("org.nrg:notify") {
+    implementation("org.nrg:config:${vConfig}") {
         transitive = false
     }
-    implementation("org.nrg:prefs") {
+    implementation("org.nrg:framework:${vFramework}") {
         transitive = false
     }
-    implementation("org.nrg:config") {
+    implementation("org.nrg:notify:${vNotify}") {
         transitive = false
     }
-    implementation("org.nrg:framework") {
+    implementation("org.nrg:prefs:${vPrefs}") {
         transitive = false
     }
 
-    implementation "org.springframework:spring-web"
-    implementation "org.springframework.security:spring-security-core"
-    implementation "com.fasterxml.jackson.core:jackson-databind"
-    implementation "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-hibernate4"
-    implementation "org.apache.commons:commons-lang3"
-    implementation "commons-collections:commons-collections"
-    implementation "commons-io:commons-io"
-    implementation "com.google.guava:guava"
+    implementation "org.springframework:spring-web:${vSpring}"
+    implementation "org.springframework.security:spring-security-core:${vSpringSecurity}"
+    implementation "com.fasterxml.jackson.core:jackson-databind:${vJackson}"
+    implementation "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:${vJackson}"
+    implementation "com.fasterxml.jackson.datatype:jackson-datatype-hibernate4:${vJackson}"
+    implementation "org.apache.commons:commons-lang3:${vCommonsLang3}"
+    implementation "commons-collections:commons-collections:${vCommonsCollections}"
+    implementation "commons-io:commons-io:${vCommonsIo}"
+    implementation "com.google.guava:guava:${vGuava}"
 
-    // For some reason this dependency requires the version to be set explicitly
-    implementation("stratum:stratum:1.0") {
+    implementation("stratum:stratum:${vStratum}") {
         transitive = false
     }
 
     testImplementation gradleTestKit()
-    testImplementation "junit:junit"
+    testImplementation "junit:junit:${vJunit}"
 }
 
 jacoco {
@@ -174,58 +190,31 @@ jacocoTestReport {
     }
 }
 
-task sourceJar(type: Jar, dependsOn: classes) {
-    from sourceSets.main.allSource
+gradlePlugin {
+    plugins {
+        xdatDataBuilderPlugin {
+            id = "org.nrg.xdat.build.xdat-data-builder"
+            implementationClass = "org.nrg.xdat.plugins.XdatDataBuilderPlugin"
+        }
+    }
 }
 
-task javadocJar(type: Jar, dependsOn: javadoc) {
-    from javadoc.destinationDir
+pluginBundle {
+    website = "https://www.xnat.org"
+    vcsUrl = "https://bitbucket.org/xnatdev/xdat-data-builder"
+
+    description = "Base functionality for packaging XNAT plugins, including base code and template generation"
+
+    plugins {
+        xdatDataBuilderPlugin {
+            displayName = "XDAT Data Builder"
+            tags = ["xnat", "plugin", "code generation"]
+            version = "${vXnatDev}"
+        }
+    }
 }
 
 publishing {
-    publications {
-        maven(MavenPublication) {
-            from components.java
-
-            artifact sourceJar {
-                classifier "sources"
-            }
-
-            artifact javadocJar {
-                classifier "javadoc"
-            }
-
-            pom.withXml {
-                def root = asNode()
-                root.appendNode("name", "XDAT Data Builder Gradle Plugin")
-                root.appendNode("description", "Gradle plugin supporting code generation and integration of the core XDAT data-type modules.")
-                root.appendNode("url", "https://bitbucket.org/xnatdev/xdat-data-builder")
-                root.appendNode("inceptionYear", "2016")
-
-                def scm = root.appendNode("scm")
-                scm.appendNode("url", "https://bitbucket.org/xnatdev/xdat-data-builder")
-                scm.appendNode("connection", "scm:https://bitbucket.org/xnatdev/xdat-data-builder.git")
-                scm.appendNode("developerConnection", "scm:git://bitbucket.org/xnatdev/xdat-data-builder.git")
-
-                def license = root.appendNode("licenses").appendNode("license")
-                license.appendNode("name", "Simplified BSD 2-Clause License")
-                license.appendNode("url", "https://xnat.org/about/license.php")
-                license.appendNode("distribution", "repo")
-
-                def developers = root.appendNode("developers")
-                def rherrick = developers.appendNode("developer")
-                rherrick.appendNode("id", "rherrick")
-                rherrick.appendNode("name", "Rick Herrick")
-                rherrick.appendNode("email", "jrherrick@wustl.edu")
-
-                def tolsen = developers.appendNode("developer")
-                tolsen.appendNode("id", "timolsen23")
-                tolsen.appendNode("name", "Tim Olsen")
-                tolsen.appendNode("email", "tim@deck5consulting.com")
-            }
-        }
-    }
-
     repositories {
         maven {
             credentials {
@@ -235,9 +224,9 @@ publishing {
                 password propertyWithDefault("repoPassword", "password")
             }
             if (project.version.endsWith("-SNAPSHOT")) {
-                url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot"
+                url "https://nrgxnat.jfrog.io/nrgxnat/gradle-plugins-snapshot-local"
             } else {
-                url "https://nrgxnat.jfrog.io/nrgxnat/libs-release"
+                url "https://nrgxnat.jfrog.io/nrgxnat/gradle-plugins-release-local"
             }
         }
     }
