@@ -11,9 +11,7 @@ package org.nrg.xdat.tasks
 
 import org.apache.commons.io.FileUtils
 import org.gradle.api.DefaultTask
-import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.TaskAction
-import org.gradle.api.tasks.bundling.Jar
 import org.gradle.api.tasks.compile.JavaCompile
 import org.nrg.xft.generators.GenerateResources
 
@@ -21,11 +19,11 @@ import java.nio.file.Path
 import java.nio.file.Paths
 
 class XdatDataBuilderGenerateSourceTask extends DefaultTask {
-    def Path generated
-    def File java
-    def File resources
+    Path generated
+    File java
+    File resources
 
-    public XdatDataBuilderGenerateSourceTask() {
+    XdatDataBuilderGenerateSourceTask() {
         // Set group and description
         group = "xnat"
         description = "Generates Java, Velocity, and other resources from XNAT datatype-definition schemas."
@@ -73,7 +71,7 @@ class XdatDataBuilderGenerateSourceTask extends DefaultTask {
             def javaSources = Paths.get(project.projectDir.absolutePath, "src/main/java").toFile()
 
             // Generate the resources in the destination
-            new GenerateResources(project.name, schemas.getAbsolutePath(), java.absolutePath, templates.absolutePath, javaSources.absolutePath, java.absolutePath, resources.absolutePath, javascript.absolutePath).process();
+            new GenerateResources(project.name, schemas.getAbsolutePath(), java.absolutePath, templates.absolutePath, javaSources.absolutePath, java.absolutePath, resources.absolutePath, javascript.absolutePath).process()
         }
     }
 }

@@ -7,4 +7,15 @@
  * Released under the Simplified BSD.
  */
 
-rootProject.name = 'xdat-data-builder'
+pluginManagement {
+    repositories {
+        mavenLocal()
+        gradlePluginPortal()
+        mavenCentral()
+        jcenter()
+        maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
+        maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
+    }
+}
+
+rootProject.name = "xdat-data-builder"
