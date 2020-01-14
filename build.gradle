@@ -224,9 +224,9 @@ publishing {
                 password propertyWithDefault("repoPassword", "password")
             }
             if (project.version.endsWith("-SNAPSHOT")) {
-                url "https://nrgxnat.jfrog.io/nrgxnat/gradle-plugins-snapshot-local"
+                url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot-local"
             } else {
-                url "https://nrgxnat.jfrog.io/nrgxnat/gradle-plugins-release-local"
+                url "https://nrgxnat.jfrog.io/nrgxnat/libs-release-local"
             }
         }
     }
