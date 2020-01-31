@@ -1,6 +1,6 @@
 /*
  * xdat-data-builder: org.nrg.xdat.common.XdatDataBuilderTest
- * XNAT http://www.xnat.org
+ * XNAT https://www.xnat.org
  * Copyright (c) 2020, Washington University School of Medicine
  * All Rights Reserved
  *
