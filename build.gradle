@@ -15,7 +15,7 @@
 
 buildscript {
     ext {
-        vXnatDev = "1.7.7-SNAPSHOT"
+        vXnat = "1.7.7-SNAPSHOT"
     }
 }
 
@@ -32,7 +32,7 @@ plugins {
 }
 
 group "org.nrg.xdat.build"
-version vXnatDev
+version vXnat
 
 repositories {
     mavenLocal()
@@ -122,8 +122,13 @@ configurations {
     all*.exclude group: "fulcrum"
 }
 
-dependencyManagement.imports {
-    mavenBom "org.nrg:parent:${vXnatDev}"
+dependencyManagement {
+    imports {
+        mavenBom "org.nrg:parent:${vXnat}"
+    }
+    generatedPomCustomization {
+        enabled = false
+    }
 }
 
 def vXdatCore = dependencyManagement.importedProperties["xdat.version"]
@@ -138,12 +143,13 @@ def vCommonsLang3 = dependencyManagement.importedProperties["commons-lang3.versi
 def vCommonsCollections = dependencyManagement.importedProperties["commons-collections.version"]
 def vCommonsIo = dependencyManagement.importedProperties["commons-io.version"]
 def vGuava = dependencyManagement.importedProperties["guava.version"]
-def vStratum = dependencyManagement.importedProperties["stratum.version"]
 def vJunit = dependencyManagement.importedProperties["junit.version"]
 
 // Note: we have to include dependency versions here because the Gradle plugin mechanism doesn't work
 // with dependency management, resulting in error messages about not being able to find the version.
 dependencies {
+    implementation platform("org.nrg:parent:${vXnat}")
+
     implementation("org.nrg.xdat:core:${vXdatCore}") {
         transitive = false
     }
@@ -169,10 +175,6 @@ dependencies {
     implementation "commons-collections:commons-collections:${vCommonsCollections}"
     implementation "commons-io:commons-io:${vCommonsIo}"
     implementation "com.google.guava:guava:${vGuava}"
-
-    implementation("stratum:stratum:${vStratum}") {
-        transitive = false
-    }
 
     testImplementation gradleTestKit()
     testImplementation "junit:junit:${vJunit}"
@@ -209,7 +211,7 @@ pluginBundle {
         xdatDataBuilderPlugin {
             displayName = "XDAT Data Builder"
             tags = ["xnat", "plugin", "code generation"]
-            version = "${vXnatDev}"
+            version = "${vXnat}"
         }
     }
 }
