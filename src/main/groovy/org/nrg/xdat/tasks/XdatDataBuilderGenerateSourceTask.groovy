@@ -11,6 +11,7 @@ package org.nrg.xdat.tasks
 
 import org.apache.commons.io.FileUtils
 import org.gradle.api.DefaultTask
+import org.gradle.api.UnknownTaskException
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.compile.JavaCompile
 import org.nrg.xft.generators.GenerateResources
@@ -33,8 +34,12 @@ class XdatDataBuilderGenerateSourceTask extends DefaultTask {
         java = generated.resolve("src/main/java").toFile()
         resources = generated.resolve("src/main/resources").toFile()
 
-        (project.tasks.getByName("compileJava") as JavaCompile).with {
-            source java
+        try {
+            (project.tasks.getByName("compileJava") as JavaCompile).with {
+                source java
+            }
+        } catch (UnknownTaskException e) {
+            // Ignore this, just means there's no compilation task.
         }
     }
 
