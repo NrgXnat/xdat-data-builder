@@ -15,23 +15,32 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.bundling.Jar
 
 class XdatDataBuilderBeanJarTask extends Jar {
+    boolean hasSourceSets = false
+
     XdatDataBuilderBeanJarTask() {
         // Set group and description
         group = "xnat"
         description = "Creates the beans jar from classes in the org.nrg.xdat.bean and org.nrg.xdat.model packages."
 
-        // Set basename for this to include "-beans"
-        archiveBaseName.set "${project.name}-beans"
+        def sourceSets = ((SourceSetContainer) project.properties.get("sourceSets"))
+        if (sourceSets != null) {
+            hasSourceSets = true
 
-        // Set a specific source set to include just bean and model classes.
-        def mainSourceSet = ((SourceSetContainer) project.properties.get("sourceSets")).getByName("main")
-        from mainSourceSet.output
-        includes = ["org/nrg/xdat/bean/**/*", "org/nrg/xdat/model/**/*"]
+            // Set basename for this to include "-beans"
+            archiveBaseName.set "${project.name}-beans"
+
+            // Set a specific source set to include just bean and model classes.
+            def mainSourceSet = sourceSets.getByName("main")
+            from mainSourceSet.output
+            includes = ["org/nrg/xdat/bean/**/*", "org/nrg/xdat/model/**/*"]
+        }
     }
 
     @TaskAction
     def process() {
-        // Nothing to do in here, everything is done at configuration.
-        logger.lifecycle("Creating beans jar ${archiveBaseName}")
+        if (hasSourceSets) {
+            // Nothing to do in here, everything is done at configuration.
+            logger.lifecycle("Creating beans jar ${archiveBaseName}")
+        }
     }
 }
