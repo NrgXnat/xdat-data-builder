@@ -23,12 +23,11 @@ plugins {
     id "groovy"
     id "maven-publish"
     id "jacoco"
-    id "java"
     id "java-gradle-plugin"
     id "idea"
     id "eclipse"
-    id "com.gradle.plugin-publish" version "0.12.0"
-    id "io.spring.dependency-management" version "1.0.10.RELEASE"
+    id "com.gradle.plugin-publish" version "0.15.0"
+    id "io.spring.dependency-management" version "1.0.11.RELEASE"
     id "net.linguica.maven-settings" version "0.5"
 }
 
@@ -37,14 +36,13 @@ version vXnat
 
 repositories {
     mavenLocal()
-    jcenter()
-    mavenCentral()
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
+    mavenCentral()
 }
 
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
+sourceCompatibility = JavaVersion.VERSION_1_8
+targetCompatibility = JavaVersion.VERSION_1_8
 
 configurations {
     all*.exclude group: "avalon-framework"
@@ -152,10 +150,18 @@ jacoco {
 
 jacocoTestReport {
     reports {
-        xml.enabled = false
-        csv.enabled = false
-        html.destination file("${buildDir}/jacocoHtml")
+        xml.required = false
+        csv.required = false
+        html.required = true
     }
+}
+
+task sourceJar(type: Jar, dependsOn: classes) {
+    from sourceSets.main.allSource
+}
+
+task javadocJar(type: Jar, dependsOn: javadoc) {
+    from javadoc.destinationDir
 }
 
 gradlePlugin {
@@ -183,19 +189,53 @@ pluginBundle {
 }
 
 publishing {
+    publications {
+        pluginMaven(MavenPublication) {
+            artifact sourceJar {
+                classifier "sources"
+            }
+
+            artifact javadocJar {
+                classifier "javadoc"
+            }
+
+            pom.withXml {
+                def root = asNode()
+                root.appendNode("name", "XDAT Data Builder Gradle plugin")
+                root.appendNode("description", "Gradle plugin supporting code generation and integration of the core XNAT web application and XNAT modules.")
+                root.appendNode("url", "https://bitbucket.org/xnatdev/xdat-data-builder")
+                root.appendNode("inceptionYear", "2016")
+
+                def scm = root.appendNode("scm")
+                scm.appendNode("url", "https://bitbucket.org/xnatdev/xdat-data-builder")
+                scm.appendNode("connection", "scm:https://bitbucket.org/xnatdev/xdat-data-builder.git")
+                scm.appendNode("developerConnection", "scm:git://bitbucket.org/xnatdev/xdat-data-builder.git")
+
+                def license = root.appendNode("licenses").appendNode("license")
+                license.appendNode("name", "Simplified BSD 2-Clause License")
+                license.appendNode("url", "https://xnat.org/about/license.php")
+                license.appendNode("distribution", "repo")
+
+                def developers = root.appendNode("developers")
+                def rherrick = developers.appendNode("developer")
+                rherrick.appendNode("id", "rherrick")
+                rherrick.appendNode("name", "Rick Herrick")
+                rherrick.appendNode("email", "jrherrick@wustl.edu")
+
+                def tolsen = developers.appendNode("developer")
+                tolsen.appendNode("id", "timolsen23")
+                tolsen.appendNode("name", "Tim Olsen")
+                tolsen.appendNode("email", "tim@radiologics.com")
+            }
+        }
+    }
+
     repositories {
         maven {
-            if (project.version.endsWith("-SNAPSHOT")) {
-                url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot-local"
-            } else {
-                url "https://nrgxnat.jfrog.io/nrgxnat/libs-release-local"
-            }
+            url "https://nrgxnat.jfrog.io/nrgxnat/libs-${project.version.endsWith("-SNAPSHOT") ? "snapshot" : "release"}"
+            // The value for name must match <id> in ~/.m2/settings.xml
             name = "XNAT_Artifactory"
         }
     }
-}
-
-def propertyWithDefault(String name, Object value) {
-    hasProperty(name) ? property(name) : value
 }
 
