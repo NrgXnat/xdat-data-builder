@@ -1,7 +1,7 @@
 /*
  * xdat-data-builder: build.gradle
  * XNAT https://www.xnat.org
- * Copyright (c) 2020, Washington University School of Medicine
+ * Copyright (c) 2021, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
@@ -26,6 +26,7 @@ plugins {
     id "java-gradle-plugin"
     id "idea"
     id "eclipse"
+    id "com.gorylenko.gradle-git-properties" version "2.3.1"
     id "com.gradle.plugin-publish" version "0.15.0"
     id "io.spring.dependency-management" version "1.0.11.RELEASE"
     id "net.linguica.maven-settings" version "0.5"
@@ -33,6 +34,7 @@ plugins {
 
 group "org.nrg.xdat.build"
 version vXnat
+description "XDAT Data Builder Gradle Plugin"
 
 repositories {
     mavenLocal()
@@ -156,19 +158,42 @@ jacocoTestReport {
     }
 }
 
+def extManifest = manifest {
+    attributes "Application-Name": project.description,
+            "Build-Date": new Date(),
+            "Build-Number": System.getenv().BUILD_NUMBER?.toInteger() ?: "Manual",
+            "Implementation-Version": project.version
+}
+
 task sourceJar(type: Jar, dependsOn: classes) {
+    classifier "sources"
+    manifest {
+        from extManifest
+    }
     from sourceSets.main.allSource
 }
 
-task javadocJar(type: Jar, dependsOn: javadoc) {
+task javadocJar(type: Jar) {
+    classifier "javadoc"
+    manifest {
+        from extManifest
+    }
     from javadoc.destinationDir
+}
+
+jar {
+    dependsOn test, sourceJar, javadocJar
+    enabled = true
+    manifest {
+        from extManifest
+    }
 }
 
 gradlePlugin {
     plugins {
         xdatDataBuilderPlugin {
             id = "org.nrg.xdat.build.xdat-data-builder"
-            implementationClass = "org.nrg.xdat.plugins.XdatDataBuilderPlugin"
+            implementationClass = "org.nrg.xdat.build.XdatDataBuilderPlugin"
         }
     }
 }
@@ -232,7 +257,8 @@ publishing {
 
     repositories {
         maven {
-            url "https://nrgxnat.jfrog.io/nrgxnat/libs-${project.version.endsWith("-SNAPSHOT") ? "snapshot" : "release"}"
+            url "https://nrgxnat.jfrog.io/nrgxnat/gradle-plugins-${project.version.endsWith("-SNAPSHOT") ? "snapshot" : "release"}"
+            // url "https://nrgxnat.jfrog.io/nrgxnat/libs-${project.version.endsWith("-SNAPSHOT") ? "snapshot" : "release"}"
             // The value for name must match <id> in ~/.m2/settings.xml
             name = "XNAT_Artifactory"
         }

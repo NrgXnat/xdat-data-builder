@@ -8,8 +8,9 @@
 _*.bat
 _*.sh
 bin/
-build/
+/build/
 dep*.txt
+git.properties
 gradle.properties
 ide-bin/
 lib/

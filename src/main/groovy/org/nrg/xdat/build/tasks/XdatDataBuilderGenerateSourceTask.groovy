@@ -1,5 +1,5 @@
 /*
- * xdat-data-builder: org.nrg.xdat.tasks.XdatDataBuilderGenerateSourceTask
+ * xdat-data-builder: org.nrg.xdat.build.tasks.XdatDataBuilderGenerateSourceTask
  * XNAT https://www.xnat.org
  * Copyright (c) 2020, Washington University School of Medicine
  * All Rights Reserved
@@ -7,12 +7,16 @@
  * Released under the Simplified BSD.
  */
 
-package org.nrg.xdat.tasks
+package org.nrg.xdat.build.tasks
 
 import org.apache.commons.io.FileUtils
 import org.gradle.api.DefaultTask
 import org.gradle.api.UnknownTaskException
+import org.gradle.api.file.DuplicatesStrategy
+import org.gradle.api.tasks.Copy
+import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
+import org.gradle.api.tasks.bundling.Jar
 import org.gradle.api.tasks.compile.JavaCompile
 import org.nrg.xft.generators.GenerateResources
 
@@ -20,8 +24,11 @@ import java.nio.file.Path
 import java.nio.file.Paths
 
 class XdatDataBuilderGenerateSourceTask extends DefaultTask {
+    @Internal
     Path generated
+    @Internal
     File java
+    @Internal
     File resources
 
     XdatDataBuilderGenerateSourceTask() {
@@ -33,28 +40,29 @@ class XdatDataBuilderGenerateSourceTask extends DefaultTask {
         generated = Paths.get project.buildDir.absolutePath, "xnat-generated"
         java = generated.resolve("src/main/java").toFile()
         resources = generated.resolve("src/main/resources").toFile()
-
-        try {
-            (project.tasks.getByName("compileJava") as JavaCompile).with {
-                source java
-            }
-        } catch (UnknownTaskException e) {
-            // Ignore this, just means there's no compilation task.
-        }
     }
 
     @TaskAction
     def process() {
+        try {
+            (project.tasks.getByName("compileJava") as JavaCompile).source java
+            (project.tasks.getByName("processResources") as Copy).duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+            (project.tasks.getByName("sourceJar") as Jar).duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        } catch (UnknownTaskException ignored) {
+            // Ignore this, just means there's no compilation task.
+        }
+
         // Get the root project path.
         def root = Paths.get(project.projectDir.absolutePath)
 
         // Where schema are located
         def schemaSources = root.resolve("src/main/resources/schemas").toFile()
-        if (!schemaSources.exists()) {
-            logger.warn "No schemas found to generate resources for"
+        if (!schemaSources.hasSchemas()) {
+            logger.lifecycle "No schemas found to generate resources for"
         } else {
             // Delete generated resources if they exist
             if (generated.toFile().exists()) {
+                logger.debug "Deleting existing generated file directory {}", generated
                 generated.toFile().deleteDir()
             }
 
@@ -68,7 +76,7 @@ class XdatDataBuilderGenerateSourceTask extends DefaultTask {
             FileUtils.copyDirectory(schemaSources, schemas, new FileFilter() {
                 @Override
                 boolean accept(final File pathname) {
-                    return pathname.directory || pathname.name =~ /^.*\.(xml|xsd)/
+                    pathname.directory || pathname.name =~ /^.*\.(xml|xsd)/
                 }
             })
 
@@ -76,7 +84,9 @@ class XdatDataBuilderGenerateSourceTask extends DefaultTask {
             def javaSources = Paths.get(project.projectDir.absolutePath, "src/main/java").toFile()
 
             // Generate the resources in the destination
+            logger.info "Running generate resources for project {}:\n * Schemas: {}\n * Java: {}\n * Templates: {}\n * Java sources: {}\n * Resources: {}\n * JavaScript: {}", project.name, schemas.getAbsolutePath(), java.absolutePath, templates.absolutePath, javaSources.absolutePath, resources.absolutePath, javascript.absolutePath
             new GenerateResources(project.name, schemas.getAbsolutePath(), java.absolutePath, templates.absolutePath, javaSources.absolutePath, java.absolutePath, resources.absolutePath, javascript.absolutePath).process()
         }
     }
+
 }
