@@ -257,8 +257,8 @@ publishing {
 
     repositories {
         maven {
-            url "https://nrgxnat.jfrog.io/nrgxnat/gradle-plugins-${project.version.endsWith("-SNAPSHOT") ? "snapshot" : "release"}"
-            // url "https://nrgxnat.jfrog.io/nrgxnat/libs-${project.version.endsWith("-SNAPSHOT") ? "snapshot" : "release"}"
+            // url "https://nrgxnat.jfrog.io/nrgxnat/gradle-plugins-${project.version.endsWith("-SNAPSHOT") ? "snapshot" : "release"}"
+            url "https://nrgxnat.jfrog.io/nrgxnat/libs-${project.version.endsWith("-SNAPSHOT") ? "snapshot" : "release"}"
             // The value for name must match <id> in ~/.m2/settings.xml
             name = "XNAT_Artifactory"
         }
