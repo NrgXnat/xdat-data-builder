@@ -9,11 +9,11 @@ class Decorators {
     static def initialize() {
         Project.metaClass.javaCompileTasks = { -> getTasksOfType(delegate as Project, JavaCompile.class) }
         Project.metaClass.jarTasks = { -> getTasksOfType(delegate as Project, Jar.class) }
-        File.metaClass.schemas = { ->
-            !(delegate as File).exists() ? [] : new FileNameFinder().getFileNames((delegate as File).absolutePath, "*/*.xsd")
+        File.metaClass.getSchemas = { ->
+            !(delegate as File).exists() ? Collections.<String>emptyList() : new FileNameFinder().getFileNames((delegate as File).absolutePath, "*/*.xsd")
         }
         File.metaClass.hasSchemas = { ->
-            !(delegate as File).schemas().isEmpty()
+            !(delegate as File).schemas.isEmpty()
         }
     }
 
