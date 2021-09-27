@@ -16,13 +16,7 @@ import org.gradle.api.tasks.compile.JavaCompile
 import org.nrg.xdat.build.tasks.XdatDataBuilderBeanJarTask
 import org.nrg.xdat.build.tasks.XdatDataBuilderGenerateSourceTask
 
-import static org.nrg.xdat.build.utilities.Decorators.initialize
-
 class XdatDataBuilderPlugin implements Plugin<Project> {
-    XdatDataBuilderPlugin() {
-        initialize()
-    }
-
     void apply(Project project) {
         // Set the primary compileJava task to depend on generate source.
         try {

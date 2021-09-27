@@ -18,10 +18,14 @@ import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.bundling.Jar
 import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.api.tasks.javadoc.Javadoc
 import org.nrg.xft.generators.GenerateResources
 
+import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+
+import static java.nio.file.FileVisitOption.FOLLOW_LINKS
 
 class XdatDataBuilderGenerateSourceTask extends DefaultTask {
     @Internal
@@ -44,6 +48,10 @@ class XdatDataBuilderGenerateSourceTask extends DefaultTask {
 
     @TaskAction
     def process() {
+        project.tasks.findAll { task -> Javadoc.class.isAssignableFrom(task.class) }.forEach { task ->
+            (task as Javadoc).failOnError = false
+        }
+
         try {
             (project.tasks.getByName("compileJava") as JavaCompile).source java
             (project.tasks.getByName("processResources") as Copy).duplicatesStrategy = DuplicatesStrategy.EXCLUDE
@@ -57,9 +65,12 @@ class XdatDataBuilderGenerateSourceTask extends DefaultTask {
 
         // Where schema are located
         def schemaSources = root.resolve("src/main/resources/schemas").toFile()
-        if (!schemaSources.hasSchemas()) {
+        def schemaCount = !schemaSources.exists() ? 0 : Files.walk(schemaSources.toPath(), FOLLOW_LINKS).findAll { it =~ /^.*\.xsd$/ }.size()
+        if (schemaCount == 0) {
             logger.lifecycle "No schemas found to generate resources for"
         } else {
+            logger.lifecycle "Found schema files to be processed", schemaCount
+
             // Delete generated resources if they exist
             if (generated.toFile().exists()) {
                 logger.debug "Deleting existing generated file directory {}", generated
@@ -88,5 +99,4 @@ class XdatDataBuilderGenerateSourceTask extends DefaultTask {
             new GenerateResources(project.name, schemas.getAbsolutePath(), java.absolutePath, templates.absolutePath, javaSources.absolutePath, java.absolutePath, resources.absolutePath, javascript.absolutePath).process()
         }
     }
-
 }
