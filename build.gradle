@@ -135,7 +135,7 @@ dependencies {
     implementation "org.springframework.security:spring-security-core:${vSpringSecurity}"
     implementation "com.fasterxml.jackson.core:jackson-databind:${vJackson}"
     implementation "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:${vJackson}"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-hibernate4:${vJackson}"
+    implementation "com.fasterxml.jackson.datatype:jackson-datatype-hibernate5:${vJackson}"
     implementation "org.apache.commons:commons-lang3:${vCommonsLang3}"
     implementation "commons-collections:commons-collections:${vCommonsCollections}"
     implementation "commons-io:commons-io:${vCommonsIo}"
