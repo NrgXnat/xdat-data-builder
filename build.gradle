@@ -15,7 +15,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.9.1-SNAPSHOT"
+        vXnat = "1.10.0-SNAPSHOT"
     }
 }
 
@@ -29,6 +29,7 @@ plugins {
     id "com.gradle.plugin-publish" version "0.15.0"
     id "io.spring.dependency-management" version "1.0.11.RELEASE"
     id "net.linguica.maven-settings" version "0.5"
+    id("org.openrewrite.rewrite") version("6.24.0")
 }
 
 group "org.nrg.xdat.build"
@@ -42,8 +43,8 @@ repositories {
     mavenCentral()
 }
 
-sourceCompatibility = JavaVersion.VERSION_1_8
-targetCompatibility = JavaVersion.VERSION_1_8
+sourceCompatibility = JavaVersion.VERSION_21
+targetCompatibility = JavaVersion.VERSION_21
 
 configurations {
     all*.exclude group: "avalon-framework"
@@ -110,9 +111,13 @@ def vCommonsIo = dependencyManagement.importedProperties["commons-io.version"]
 def vGuava = dependencyManagement.importedProperties["guava.version"]
 def vJunit = dependencyManagement.importedProperties["junit.version"]
 
+
+
 // Note: we have to include dependency versions here because the Gradle plugin mechanism doesn't work
 // with dependency management, resulting in error messages about not being able to find the version.
 dependencies {
+    rewrite("org.openrewrite.recipe:rewrite-migrate-java:2.26.0")
+
     implementation platform("org.nrg:parent:${vXnat}")
 
     implementation("org.nrg.xdat:core:${vXdatCore}") {
@@ -145,6 +150,11 @@ dependencies {
     testImplementation "junit:junit:${vJunit}"
 }
 
+rewrite {
+    activeRecipe("org.openrewrite.java.migrate.UpgradeToJava21")
+    exportDatatables = true
+}
+
 jacoco {
     toolVersion = dependencyManagement.importedProperties["jacoco.version"]
 }
@@ -164,24 +174,14 @@ def extManifest = manifest {
             "Implementation-Version": project.version
 }
 
-task sourceJar(type: Jar, dependsOn: classes) {
-    classifier "sources"
-    manifest {
-        from extManifest
-    }
-    from sourceSets.main.allSource
+java {
+    withJavadocJar()
+    withSourcesJar()
 }
 
-task javadocJar(type: Jar) {
-    classifier "javadoc"
-    manifest {
-        from extManifest
-    }
-    from javadoc.destinationDir
-}
 
 jar {
-    dependsOn test, sourceJar, javadocJar
+    dependsOn test
     enabled = true
     manifest {
         from extManifest
@@ -214,15 +214,8 @@ pluginBundle {
 
 publishing {
     publications {
-        pluginMaven(MavenPublication) {
-            artifact sourceJar {
-                classifier "sources"
-            }
-
-            artifact javadocJar {
-                classifier "javadoc"
-            }
-
+        mavenJava(MavenPublication) {
+            from components.java
             pom.withXml {
                 def root = asNode()
                 root.appendNode("name", "XDAT Data Builder Gradle plugin")
