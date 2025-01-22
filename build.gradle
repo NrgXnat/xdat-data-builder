@@ -26,7 +26,7 @@ plugins {
     id "java-gradle-plugin"
     id "idea"
     id "eclipse"
-    id "com.gradle.plugin-publish" version "0.15.0"
+    id "com.gradle.plugin-publish" version "1.3.0"
     id "io.spring.dependency-management" version "1.0.11.RELEASE"
     id "net.linguica.maven-settings" version "0.5"
     id("org.openrewrite.rewrite") version("6.24.0")
@@ -188,6 +188,12 @@ jar {
     }
 }
 
+// task generateMetadataFileForMavenJavaPublication {
+//     // ... your task code ...
+//     dependsOn :publishPluginJar
+//     dependsOn :publishPluginJavaDocsJar
+// }
+
 gradlePlugin {
     plugins {
         xdatDataBuilderPlugin {
@@ -197,20 +203,20 @@ gradlePlugin {
     }
 }
 
-pluginBundle {
-    website = "https://www.xnat.org"
-    vcsUrl = "https://bitbucket.org/xnatdev/xdat-data-builder"
+// pluginBundle {
+//     website = "https://www.xnat.org"
+//     vcsUrl = "https://bitbucket.org/xnatdev/xdat-data-builder"
 
-    description = "Base functionality for packaging XNAT plugins, including base code and template generation"
+//     description = "Base functionality for packaging XNAT plugins, including base code and template generation"
 
-    plugins {
-        xdatDataBuilderPlugin {
-            displayName = "XDAT Data Builder"
-            tags = ["xnat", "plugin", "code generation"]
-            version = "${vXnat}"
-        }
-    }
-}
+//     plugins {
+//         xdatDataBuilderPlugin {
+//             displayName = "XDAT Data Builder"
+//             tags = ["xnat", "plugin", "code generation"]
+//             version = "${vXnat}"
+//         }
+//     }
+// }
 
 publishing {
     publications {
