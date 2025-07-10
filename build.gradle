@@ -29,7 +29,6 @@ plugins {
     id "com.gradle.plugin-publish" version "1.3.0"
     id "io.spring.dependency-management" version "1.0.11.RELEASE"
     id "net.linguica.maven-settings" version "0.5"
-    id("org.openrewrite.rewrite") version("6.24.0")
 }
 
 group "org.nrg.xdat.build"
@@ -116,8 +115,6 @@ def vJunit = dependencyManagement.importedProperties["junit.version"]
 // Note: we have to include dependency versions here because the Gradle plugin mechanism doesn't work
 // with dependency management, resulting in error messages about not being able to find the version.
 dependencies {
-    rewrite("org.openrewrite.recipe:rewrite-migrate-java:2.26.0")
-
     implementation platform("org.nrg:parent:${vXnat}")
 
     implementation("org.nrg.xdat:core:${vXdatCore}") {
@@ -148,11 +145,6 @@ dependencies {
 
     testImplementation gradleTestKit()
     testImplementation "junit:junit:${vJunit}"
-}
-
-rewrite {
-    activeRecipe("org.openrewrite.java.migrate.UpgradeToJava21")
-    exportDatatables = true
 }
 
 jacoco {
@@ -188,12 +180,6 @@ jar {
     }
 }
 
-// task generateMetadataFileForMavenJavaPublication {
-//     // ... your task code ...
-//     dependsOn :publishPluginJar
-//     dependsOn :publishPluginJavaDocsJar
-// }
-
 gradlePlugin {
     plugins {
         xdatDataBuilderPlugin {
@@ -202,21 +188,6 @@ gradlePlugin {
         }
     }
 }
-
-// pluginBundle {
-//     website = "https://www.xnat.org"
-//     vcsUrl = "https://bitbucket.org/xnatdev/xdat-data-builder"
-
-//     description = "Base functionality for packaging XNAT plugins, including base code and template generation"
-
-//     plugins {
-//         xdatDataBuilderPlugin {
-//             displayName = "XDAT Data Builder"
-//             tags = ["xnat", "plugin", "code generation"]
-//             version = "${vXnat}"
-//         }
-//     }
-// }
 
 publishing {
     publications {
@@ -248,7 +219,7 @@ publishing {
                 def tolsen = developers.appendNode("developer")
                 tolsen.appendNode("id", "timolsen23")
                 tolsen.appendNode("name", "Tim Olsen")
-                tolsen.appendNode("email", "tim@radiologics.com")
+                tolsen.appendNode("email", "tim@xnetworks.io")
             }
         }
     }
